@@ -1,0 +1,808 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "TodoCamisetas API B2B",
+        "description": "API RESTful para la gestión de inventario mayorista y relación con clientes minoristas de TodoCamisetas.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080/api",
+            "description": "Servidor local Docker"
+        }
+    ],
+    "paths": {
+        "/camisetas": {
+            "get": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Listar el catálogo de camisetas",
+                "operationId": "getCamisetas",
+                "responses": {
+                    "200": {
+                        "description": "Listado exitoso",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Camiseta"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Registrar una nueva camiseta",
+                "operationId": "createCamiseta",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CamisetaInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Camiseta creada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Camiseta"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Errores de validación"
+                    }
+                }
+            }
+        },
+        "/camisetas/{id}": {
+            "get": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Obtener camiseta y calcular precio dinámico",
+                "operationId": "getCamiseta",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "cliente_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Camiseta obtenida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Camiseta"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Actualizar información de la camiseta",
+                "operationId": "updateCamiseta",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CamisetaInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Camiseta actualizada"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Eliminar una camiseta",
+                "operationId": "deleteCamiseta",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eliminación exitosa"
+                    },
+                    "409": {
+                        "description": "Conflicto: Registra ventas"
+                    }
+                }
+            }
+        },
+        "/camisetas/{id}/tallas": {
+            "post": {
+                "tags": [
+                    "Camisetas"
+                ],
+                "summary": "Asignar tallas a una camiseta",
+                "operationId": "asignarTallas",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AsignarTallasInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Tallas asignadas correctamente"
+                    }
+                }
+            }
+        },
+        "/clientes": {
+            "get": {
+                "tags": [
+                    "Clientes"
+                ],
+                "summary": "Listar todos los clientes B2B",
+                "operationId": "getClientes",
+                "responses": {
+                    "200": {
+                        "description": "Listado exitoso",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Cliente"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Clientes"
+                ],
+                "summary": "Registrar un nuevo cliente B2B",
+                "operationId": "createCliente",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClienteInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cliente creado exitosamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cliente"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Errores de validación"
+                    }
+                }
+            }
+        },
+        "/clientes/{id}": {
+            "get": {
+                "tags": [
+                    "Clientes"
+                ],
+                "summary": "Obtener un cliente por ID",
+                "operationId": "getCliente",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cliente encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Cliente"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Clientes"
+                ],
+                "summary": "Actualizar información de un cliente",
+                "operationId": "updateCliente",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ClienteInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cliente actualizado exitosamente"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Clientes"
+                ],
+                "summary": "Eliminar un cliente",
+                "operationId": "deleteCliente",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cliente eliminado correctamente"
+                    },
+                    "409": {
+                        "description": "Conflicto de integridad referencial"
+                    }
+                }
+            }
+        },
+        "/tallas": {
+            "get": {
+                "tags": [
+                    "Tallas"
+                ],
+                "summary": "Listar todas las tallas",
+                "operationId": "getTallas",
+                "responses": {
+                    "200": {
+                        "description": "Listado exitoso",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Talla"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Tallas"
+                ],
+                "summary": "Crear una nueva talla",
+                "operationId": "createTalla",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TallaInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Talla creada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Talla"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/tallas/{id}": {
+            "get": {
+                "tags": [
+                    "Tallas"
+                ],
+                "summary": "Obtener una talla por ID",
+                "operationId": "getTalla",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Talla encontrada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Talla"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Tallas"
+                ],
+                "summary": "Actualizar una talla",
+                "operationId": "updateTalla",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TallaInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Talla actualizada"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Tallas"
+                ],
+                "summary": "Eliminar una talla",
+                "operationId": "deleteTalla",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Talla eliminada"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AsignarTallasInput": {
+                "title": "Asignar Tallas Input",
+                "required": [
+                    "tallas"
+                ],
+                "properties": {
+                    "tallas": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "example": [
+                            1,
+                            2,
+                            3
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "CamisetaInput": {
+                "title": "Camiseta Input",
+                "required": [
+                    "titulo",
+                    "club",
+                    "pais",
+                    "tipo",
+                    "color",
+                    "precio",
+                    "cantidad",
+                    "codigo_producto"
+                ],
+                "properties": {
+                    "titulo": {
+                        "type": "string",
+                        "example": "Camiseta Local 2025 Chilena"
+                    },
+                    "club": {
+                        "type": "string",
+                        "example": "Selección Chilena"
+                    },
+                    "pais": {
+                        "type": "string",
+                        "example": "Chile"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "Local"
+                    },
+                    "color": {
+                        "type": "string",
+                        "example": "Rojo"
+                    },
+                    "precio": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 45000
+                    },
+                    "precio_oferta": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 35000,
+                        "nullable": true
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "example": 100
+                    },
+                    "detalles": {
+                        "type": "string",
+                        "example": "Edición aniversario 2025",
+                        "nullable": true
+                    },
+                    "codigo_producto": {
+                        "type": "string",
+                        "example": "SCL2025L"
+                    }
+                },
+                "type": "object"
+            },
+            "Camiseta": {
+                "title": "Camiseta",
+                "description": "Modelo de la camiseta en catálogo",
+                "required": [
+                    "titulo",
+                    "club",
+                    "pais",
+                    "tipo",
+                    "color",
+                    "precio",
+                    "cantidad",
+                    "codigo_producto"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "example": "Camiseta Local 2025 Chilena"
+                    },
+                    "club": {
+                        "type": "string",
+                        "example": "Selección Chilena"
+                    },
+                    "pais": {
+                        "type": "string",
+                        "example": "Chile"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "example": "Local"
+                    },
+                    "color": {
+                        "type": "string",
+                        "example": "Rojo"
+                    },
+                    "precio": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 45000
+                    },
+                    "precio_oferta": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 35000,
+                        "nullable": true
+                    },
+                    "precio_final": {
+                        "description": "Calculado dinámicamente según el cliente",
+                        "type": "number",
+                        "format": "float",
+                        "nullable": true
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "example": 100
+                    },
+                    "detalles": {
+                        "type": "string",
+                        "example": "Edición aniversario 2025",
+                        "nullable": true
+                    },
+                    "codigo_producto": {
+                        "type": "string",
+                        "example": "SCL2025L"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "ClienteInput": {
+                "title": "Cliente Input",
+                "required": [
+                    "nombre_comercial",
+                    "rut_comercial",
+                    "direccion",
+                    "categoria",
+                    "contacto_nombre",
+                    "contacto_correo"
+                ],
+                "properties": {
+                    "nombre_comercial": {
+                        "type": "string",
+                        "example": "Tienda 90minutos"
+                    },
+                    "rut_comercial": {
+                        "type": "string",
+                        "example": "76.432.123-5"
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "example": "Providencia, Santiago"
+                    },
+                    "categoria": {
+                        "type": "string",
+                        "example": "Preferencial",
+                        "enum": [
+                            "Regular",
+                            "Preferencial"
+                        ]
+                    },
+                    "contacto_nombre": {
+                        "type": "string",
+                        "example": "Matías López"
+                    },
+                    "contacto_correo": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "compras@90minutos.cl"
+                    },
+                    "porcentaje_oferta": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 15
+                    }
+                },
+                "type": "object"
+            },
+            "Cliente": {
+                "title": "Cliente",
+                "required": [
+                    "nombre_comercial",
+                    "rut_comercial",
+                    "direccion",
+                    "categoria",
+                    "contacto_nombre",
+                    "contacto_correo"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nombre_comercial": {
+                        "type": "string",
+                        "example": "Tienda 90minutos"
+                    },
+                    "rut_comercial": {
+                        "type": "string",
+                        "example": "76.432.123-5"
+                    },
+                    "direccion": {
+                        "type": "string",
+                        "example": "Providencia, Santiago"
+                    },
+                    "categoria": {
+                        "type": "string",
+                        "example": "Preferencial",
+                        "enum": [
+                            "Regular",
+                            "Preferencial"
+                        ]
+                    },
+                    "contacto_nombre": {
+                        "type": "string",
+                        "example": "Matías López"
+                    },
+                    "contacto_correo": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "compras@90minutos.cl"
+                    },
+                    "porcentaje_oferta": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 15
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "TallaInput": {
+                "title": "Talla Input",
+                "required": [
+                    "nombre"
+                ],
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "example": "XL"
+                    }
+                },
+                "type": "object"
+            },
+            "Talla": {
+                "title": "Talla",
+                "required": [
+                    "nombre"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "nombre": {
+                        "type": "string",
+                        "example": "XL"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Clientes",
+            "description": "Gestión de clientes minoristas B2B"
+        },
+        {
+            "name": "Camisetas",
+            "description": "Catálogo de camisetas y cálculo dinámico de precios"
+        },
+        {
+            "name": "Tallas",
+            "description": "Gestión de dimensiones de las prendas"
+        }
+    ]
+}
